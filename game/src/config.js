@@ -1,0 +1,97 @@
+// THE TIDE-WRITER — shared constants, tuning and dusk palette.
+// Every module reads these values from one place; no module invents its own.
+(function () {
+  'use strict';
+  const TW = globalThis.TideWriter = globalThis.TideWriter || {};
+
+  const CONFIG = {
+    VIEW_W: 1280,
+    VIEW_H: 720,
+    WORLD_W: 2400,
+    WORLD_H: 1600,
+    PLAYER: {
+      radius: 13,
+      walkSpeed: 178,
+      accel: 1500,
+      drag: 450,
+      stepDistance: 46,
+      deliveryRadius: 96,
+      stationRadius: 108,
+      pierRadius: 112,
+      surfaceSpeeds: { boardwalk: 1.06, sand: 0.94, causeway: 0.98, water: 0.45 },
+    },
+    CAMERA: {
+      footZoom: 0.94,
+      rideZoom: 0.86,
+      followLerp: 5.2,
+      zoomLerp: 3.2,
+      lookAhead: 72,
+      lookLerp: 2.8,
+      shakeDecay: 6.5,
+    },
+    TIDE: {
+      period: 88,
+      startPhase: 0.80,
+      walkThreshold: 0.56,
+      warningThreshold: 0.42,
+      washDelay: 0.35,
+    },
+    TRAM: {
+      cruiseSpeed: 236,
+      expressSpeed: 430,
+      accel: 210,
+      brake: 420,
+      dwell: 2.2,
+      hailDwell: 3.0,
+      stationSnap: 22,
+      riderOffsetY: -8,
+    },
+    DELIVERY: {
+      revealSeconds: 2.7,
+      winDelay: 1.1,
+    },
+    COLORS: {
+      seaDeep: '#0b3345',
+      seaMid: '#11485e',
+      seaLight: '#1c6470',
+      seaShallow: '#2a8580',
+      foam: '#a9d9cf',
+      foamBright: '#d6f0e6',
+      sand: '#e7d3a8',
+      sandDark: '#c7a676',
+      sandWet: '#a98a63',
+      grass: '#2a7d6f',
+      grassDark: '#1c5954',
+      grassLight: '#4c9c7f',
+      wood: '#8a5a3c',
+      woodLight: '#bd8556',
+      woodDark: '#573829',
+      woodShadow: '#33211c',
+      ink: '#1d2a33',
+      inkSoft: '#3b4b56',
+      cream: '#f6ecd2',
+      creamDark: '#e4d2ae',
+      coral: '#e8674f',
+      coralDark: '#b44436',
+      amber: '#ffb84d',
+      amberSoft: '#ffd58a',
+      lamp: '#ffe29a',
+      duskPurple: '#5c4a7c',
+      duskRose: '#c97b7b',
+      teal: '#2a7d6f',
+      tealDeep: '#134a4c',
+      slate: '#4c5d68',
+      brass: '#d9a441',
+      brassDark: '#8d6424',
+      windowGlow: '#ffde8a',
+      white: '#fffaf0',
+    },
+    FONTS: {
+      display: "'DejaVu Serif', Georgia, 'Times New Roman', serif",
+      sans: "'DejaVu Sans', 'Trebuchet MS', Arial, sans-serif",
+      mono: "'DejaVu Sans Mono', 'Courier New', monospace",
+    },
+  };
+
+  TW.CONFIG = CONFIG;
+})();

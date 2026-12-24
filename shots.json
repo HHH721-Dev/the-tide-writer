@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=recap" },
+  { "name": "2-chart.jpg", "query": "?shot=map" },
+  { "name": "3-walk.jpg", "query": "?shot=walk" },
+  { "name": "4-tram.jpg", "query": "?shot=tram" }
+]
