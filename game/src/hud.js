@@ -883,10 +883,9 @@
         if (sp.action === 'map') return 'toggleMap';
         if (sp.action === 'landmark' || sp.action === 'letter') {
           if (sp.letterId) {
-            TW.letters.setTarget(state, sp.letterId);
-            return 'target';
+            if (TW.letters.setTarget(state, sp.letterId)) return 'target';
           }
-          return 'landmarkInfo';
+          return 'landmarkInfo:' + sp.landmarkId;
         }
       }
     }

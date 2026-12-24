@@ -84,8 +84,8 @@ directly from disk in desktop Chrome (`file://`) or from any static server.
 ## Tests
 
 ```
-node tests/run.mjs             # 18 pure-logic tests: world connectivity, tides, movement, causeways, tram, letters, camera
-node tests/browser-smoke.mjs   # real headless Chromium: file:// boot, keys, tram ride, delivery, complete, restart, no network
+node tests/run.mjs             # 19 pure-logic tests: world connectivity, tides, movement, causeways, tram, letters, camera
+node tests/browser-smoke.mjs   # real headless Chromium: file:// boot, keys, tram ride, delivery, chart clicks, mute, complete, restart, no network
 node tests/shoot.mjs           # captures the four 1280x720 JPEG screenshots
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/dossier.json
 ```

@@ -57,6 +57,15 @@
     return true;
   }
 
+  function cancelHail(tram, world) {
+    tram.hailStation = null;
+    if (tram.atStation == null) {
+      const next = nextStopAhead(world, tram.s + 3);
+      tram.targetIdx = next ? next.idx : null;
+    }
+    return true;
+  }
+
   function boardTram(tram) {
     if (tram.atStation == null || tram.dwell <= 0) return false;
     tram.dwell = Math.min(tram.dwell, 0.9);
@@ -146,7 +155,7 @@
   }
 
   TW.tram = {
-    createTram, updateTram, boardTram, alightTram, hailTram,
+    createTram, updateTram, boardTram, alightTram, hailTram, cancelHail,
     targetStop, tramPose, tramGapToStation, nextStopAhead,
   };
 })();

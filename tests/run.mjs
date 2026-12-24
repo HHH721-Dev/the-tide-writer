@@ -255,6 +255,20 @@ test('tram: running past a halt never skips its arrival', () => {
   assert.ok(arrived >= 8, `arrived ${arrived} times in 60 s`);
 });
 
+test('tram: cancelling a hail restores the normal next-halt target', () => {
+  const tram = TW.tram.createTram(world);
+  const dt = 1 / 60;
+  for (let i = 0; i < 240; i++) TW.tram.updateTram(tram, dt, world);
+  const wanted = world.tramStops[2];
+  TW.tram.hailTram(tram, wanted.idx);
+  assert.equal(TW.tram.targetStop(tram, world).idx, wanted.idx);
+  TW.tram.cancelHail(tram, world);
+  assert.equal(tram.hailStation, null);
+  const expected = TW.tram.nextStopAhead(world, tram.s + 3);
+  assert.equal(TW.tram.targetStop(tram, world).idx, expected.idx);
+  assert.notEqual(expected.idx, wanted.idx);
+});
+
 test('letters: seven original tide-letters with poems targeting seven distinct landmarks', () => {
   assert.equal(TW.letters.LETTERS.length, 7);
   assert.equal(new Set(TW.letters.LETTERS.map((l) => l.id)).size, 7);

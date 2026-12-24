@@ -228,11 +228,34 @@ await tap('KeyM', 'm');
 await sleep(150);
 s = await snap();
 assert.equal(s.mapOpen, true);
+// click the Glassworks letter row on the chart to set the bearing
+const glassSpot = await evaluate('window.__tideWriter.game.state.clickables.find(s => s.action === "letter" && s.letterId === "glass")');
+assert.ok(glassSpot, 'chart has a clickable Glassworks letter row');
+await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: glassSpot.x + glassSpot.w / 2, y: glassSpot.y + glassSpot.h / 2, button: 'left', clickCount: 1 });
+await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: glassSpot.x + glassSpot.w / 2, y: glassSpot.y + glassSpot.h / 2, button: 'left', clickCount: 1 });
+await sleep(150);
+s = await snap();
+assert.equal(s.targetId, 'glass', 'clicking a letter row sets the bearing');
+// clicking a landmark with no letter must not change the bearing, and explains itself
+const postSpot = await evaluate('window.__tideWriter.game.state.clickables.find(s => s.action === "landmark" && s.landmarkId === "postoffice")');
+assert.ok(postSpot, 'chart has a clickable Post Office pin');
+await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: postSpot.x + postSpot.w / 2, y: postSpot.y + postSpot.h / 2, button: 'left', clickCount: 1 });
+await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: postSpot.x + postSpot.w / 2, y: postSpot.y + postSpot.h / 2, button: 'left', clickCount: 1 });
+await sleep(150);
+s = await snap();
+assert.equal(s.targetId, 'glass', 'clicking Post Office keeps the bearing');
+assert.ok((await evaluate('window.__tideWriter.game.state.toast && window.__tideWriter.game.state.toast.text')).includes('Post Office'), 'Post Office explains itself');
 await tap('KeyM', 'm');
 await sleep(150);
 s = await snap();
 assert.equal(s.mapOpen, false);
-console.log('ok 6 - opened and closed the full-screen harbor chart');
+console.log('ok 6 - chart opens, click-to-bearing works, and Post Office keeps the bearing');
+
+// mute before the final deliveries so we can check the setting survives a restart
+await tap('KeyF', 'f');
+await sleep(120);
+s = await snap();
+assert.equal(s.soundOn, false, 'F mutes the harbor');
 
 // 7. deliver the remaining six letters (teleport helper moves the bird onto each landmark; E triggers the real delivery)
 const rest = [
@@ -260,7 +283,12 @@ await sleep(220);
 s = await snap();
 assert.equal(s.won, false);
 assert.equal(s.progress, 0);
-console.log('ok 8 - closing screen reached and Enter starts a new evening');
+assert.equal(s.soundOn, false, 'mute preference survives a new evening');
+await tap('KeyF', 'f');
+await sleep(120);
+s = await snap();
+assert.equal(s.soundOn, true, 'F restores sound');
+console.log('ok 8 - closing screen reached, Enter starts a new evening and mute is preserved');
 
 // 9. no errors, no network outside the game folder
 assert.deepEqual(errors, [], 'no page errors');

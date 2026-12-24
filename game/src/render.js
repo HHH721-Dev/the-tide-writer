@@ -1275,10 +1275,6 @@
     }
   }
 
-  function updateFloaters(state) {
-    // particles and ripples advance in main.js; render only draws.
-  }
-
   function drawRipples(ctx, game) {
     for (const r of game.state.ripples) {
       const t = 1 - r.life / r.maxLife;

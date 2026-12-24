@@ -186,6 +186,9 @@
     const lm = TW.findLandmarkAt(world, pl.x, pl.y, C().PLAYER.pierRadius);
     if (lm) {
       const letter = TW.letters.letterForLandmark(lm.id);
+      if (letter && !s.delivered[letter.id]) {
+        return { key: 'E', text: `Deliver tide-letter at ${lm.name}`, tone: 'normal' };
+      }
       if (letter && s.delivered[letter.id]) {
         return { key: 'E', text: `Re-read the tide-letter at ${lm.name}`, tone: 'normal' };
       }
@@ -315,11 +318,7 @@
           boardAtStation(st);
         } else if (s.waitingTram === st.idx) {
           s.waitingTram = null;
-          if (s.tram.atStation == null) {
-            s.tram.hailStation = null;
-            const nxt = TW.tram.nextStopAhead(world, s.tram.s + 3);
-            s.tram.targetIdx = nxt ? nxt.idx : null;
-          }
+          TW.tram.cancelHail(s.tram, world);
           TW.audio.play(audio, 'tick');
           showToast(s, 'Bell cancelled.', 1.6);
         } else {
@@ -335,6 +334,10 @@
       const lm = TW.findLandmarkAt(world, pl.x, pl.y, C().PLAYER.pierRadius);
       if (lm) {
         const letter = TW.letters.letterForLandmark(lm.id);
+        if (letter && !s.delivered[letter.id]) {
+          deliverAt(letter, lm);
+          return true;
+        }
         if (letter && s.delivered[letter.id]) {
           s.letterReveal = { letter, t: 0, duration: C().DELIVERY.revealSeconds };
           TW.audio.play(audio, 'map');
@@ -365,7 +368,7 @@
       if (action === 'sound') toggleSound();
       else if (action === 'toggleMap') toggleMap();
       else if (action === 'closeMap') toggleMap(false);
-      else if (action === 'target' || action === 'landmarkInfo') {
+      else if (action === 'target') {
         TW.audio.play(audio, 'target');
         const s = game.state;
         const target = TW.letters.currentTarget(s, world);
@@ -373,13 +376,27 @@
           const lm = TW.findLandmark(world, target.landmarkId);
           showToast(s, `Bearing set: ${lm.name}.`, 1.6);
         }
+      } else if (typeof action === 'string' && action.startsWith('landmarkInfo:')) {
+        const lm = TW.findLandmark(world, action.slice('landmarkInfo:'.length));
+        if (lm) {
+          TW.audio.play(audio, 'tick');
+          const s = game.state;
+          const letter = TW.letters.letterForLandmark(lm.id);
+          if (lm.id === 'postoffice') showToast(s, 'Post Office — where the seven tide-letters set out.', 2.3);
+          else if (lm.id === 'salt') showToast(s, 'Salt Barn — white store, closed for the evening.', 2.3);
+          else if (letter && s.delivered[letter.id]) showToast(s, `${lm.name} — tide-letter delivered. Visit to read it again.`, 2.3);
+          else showToast(s, `${lm.name} — no tide-letter waiting here.`, 2.3);
+        }
       } else if (action === 'win') {
         restart();
       }
     }
 
     function restart() {
+      const soundOn = game.state.soundOn;
       game.state = createState(world);
+      game.state.soundOn = soundOn;
+      TW.audio.setEnabled(audio, soundOn);
       game.lastFrame = 0;
       TW.audio.play(audio, 'map');
     }
