@@ -1,6 +1,10 @@
 # THE TIDE-WRITER — A Dusk Harbor of Seven Letters
 
-An original open-world harbor game for the make.fun *Make the best open world game* bounty.
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/HHH721-Dev/the-tide-writer/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/HHH721-Dev/the-tide-writer/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+Entry page: [Make the best open world game on make.fun](https://make.fun/bounty/best-open-world-game-20261224-0000) — an original open-world harbor game for the make.fun *Make the best open world game* bounty.
 You are a small postbird with a leather satchel, carrying seven tide-letters across a
 continuous hand-drawn dusk lagoon. Walk the plank boardwalks, ride the looping tide-tram
 between four halts, and time the six low-tide causeways while the 88-second tide clock
