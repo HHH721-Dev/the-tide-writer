@@ -200,16 +200,15 @@ assert.equal(s.player.riding, true);
 assert.ok(s.stats.tramRides >= 1);
 console.log('ok 3 - rang the halt bell and boarded the tide-tram');
 
-// 4. ride to the next halt and alight
-s = await waitUntil((st) => st.player.riding && st.tram.atStation === 1 && st.tram.dwell > 0.35, 16000, 'tram dwelling at Lighthouse Halt');
+// 4. ride away, ring the bell for the next halt, and auto-alight at Lighthouse Halt
 const stopX = 1030, stopY = 482;
-assert.ok(Math.hypot(s.player.x - stopX, s.player.y - stopY) < 60, 'player riding inside tram at halt');
+await waitUntil((st) => st.player.riding && st.tram.atStation === null && st.tram.speed > 60, 12000, 'tram departs Post Office Halt');
 await tap('KeyE', 'e');
-await sleep(220);
-s = await snap();
+await sleep(120);
+s = await waitUntil((st) => !st.player.riding && Math.hypot(st.player.x - stopX, st.player.y - stopY) < 90, 16000, 'auto-alight at Lighthouse Halt');
 assert.equal(s.player.riding, false);
 assert.ok(Math.hypot(s.player.x - stopX, s.player.y - stopY) < 80, 'alighted on the halt platform');
-console.log('ok 4 - rode the tide-tram and alighted at Lighthouse Halt');
+console.log('ok 4 - rode the tide-tram and auto-alighted at Lighthouse Halt');
 
 // 5. walk from the halt up to Lighthouse Point and deliver by pressing E
 await walkToward(1120, 362, 5000);

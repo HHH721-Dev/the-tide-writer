@@ -469,7 +469,7 @@
       }
 
       // tide-tram simulation runs even while reading the chart (the harbor lives on)
-      if (!s.mapOpen || true) {
+      {
         const tramEvents = TW.tram.updateTram(s.tram, dt, worldRef);
         if (tramEvents.bell) {
           TW.audio.play(audio, 'tramBell');
@@ -561,7 +561,10 @@
       }
       ctx.clearRect(0, 0, C().VIEW_W, C().VIEW_H);
       TW.render.drawWorld(ctx, game);
-      if (!s.mapOpen) TW.render.drawLandmarkLabels(ctx, game);
+      if (!s.mapOpen) {
+        TW.render.drawLandmarkLabels(ctx, game);
+        TW.render.drawCausewayLabels(ctx, game);
+      }
       TW.hud.drawHUD(ctx, game);
     }
 

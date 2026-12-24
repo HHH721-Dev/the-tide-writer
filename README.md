@@ -32,8 +32,9 @@ directly from disk in desktop Chrome (`file://`) or from any static server.
 
 - **Tides:** an 88-second cycle. The HUD tide clock shows level, direction and time until
   the next change. Causeways are open while the level is at or below 56%; when the flood
-  comes, a bird standing on one is washed back to its last safe ground. Shortcuts across
-  the lagoon compete with the always-open boardwalk ring.
+  comes, a bird standing on one is washed back to its last safe ground. Each causeway has
+  a name plaque in the world that reads `OPEN` or `DROWNED`, so the route choice reads at a
+  glance; shortcuts across the lagoon compete with the always-open boardwalk ring.
 - **Tide-tram:** a one-car trolley that loops the harbor's trestle and four halts
   (Post Office, Lighthouse, Glassworks, Kite Strand), accelerating, braking, dwelling and
   ringing its brass bell. At a halt press `E` to board when it is dwelling, or ring the

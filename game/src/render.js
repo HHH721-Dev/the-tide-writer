@@ -1406,6 +1406,38 @@
     ctx.restore();
   }
 
+  function drawCausewayLabels(ctx, game, opts) {
+    const state = game.state;
+    const cam = (opts && opts.camera) || state.camera;
+    const time = (opts && opts.time != null) ? opts.time : state.time;
+    if (cam.zoom < 0.62) return;
+    const tide = TW.tide.tideStatusAt(time);
+    const P = C().COLORS;
+    for (const cw of game.world.causeways) {
+      const mx = (cw.ax + cw.bx) / 2, my = (cw.ay + cw.by) / 2;
+      const sp = TW.camera.worldToScreen(cam, mx, my);
+      if (sp.x < -130 || sp.x > C().VIEW_W + 130 || sp.y < -40 || sp.y > C().VIEW_H + 40) continue;
+      const open = tide.open;
+      const label = `${cw.name.toUpperCase()}  ·  ${open ? 'OPEN' : 'DROWNED'}`;
+      ctx.save();
+      ctx.font = `bold 10px ${FONT_SANS}`;
+      const w = ctx.measureText(label).width + 26;
+      const h = 19;
+      const x = sp.x - w / 2, y = sp.y - h / 2;
+      ctx.fillStyle = open ? 'rgba(10,37,48,0.74)' : 'rgba(74,31,28,0.82)';
+      roundRect(ctx, x, y, w, h, 9.5); ctx.fill();
+      ctx.strokeStyle = open ? 'rgba(255,184,77,0.7)' : 'rgba(232,103,79,0.8)';
+      ctx.lineWidth = 1.3;
+      roundRect(ctx, x, y, w, h, 9.5); ctx.stroke();
+      ctx.fillStyle = open ? P.amber : P.coral;
+      ctx.beginPath(); ctx.arc(x + 10, y + h / 2, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = open ? P.cream : '#ffd2c8';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + 17, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
   function drawLandmarkLabels(ctx, game, opts) {
     const state = game.state;
     const cam = (opts && opts.camera) || state.camera;
@@ -1444,7 +1476,7 @@
   }
 
   TW.render = {
-    drawWorld, drawLandmarkLabels,
+    drawWorld, drawLandmarkLabels, drawCausewayLabels,
     drawSea, drawIslands, drawCauseways, drawBoardwalks, drawTramTrack,
     drawStations, drawDecor, drawPlayer, drawTram, drawTargetMarker,
     drawDeliveredSeals, drawLighthouseBeams, drawGulls,

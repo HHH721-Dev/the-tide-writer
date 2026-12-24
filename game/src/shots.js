@@ -139,7 +139,10 @@
     if (info.time != null) game.state.time = info.time;
     TW.render.drawWorld(ctx, game);
     if (info.showHud !== false) {
-      if (info.labels !== false) TW.render.drawLandmarkLabels(ctx, game);
+      if (info.labels !== false) {
+        TW.render.drawLandmarkLabels(ctx, game);
+        TW.render.drawCausewayLabels(ctx, game);
+      }
       TW.hud.drawHUD(ctx, game);
     } else {
       if (info.labels) drawPanelBigLabels(ctx, game);
@@ -245,7 +248,7 @@
       TW.camera.snapCamera(cam, 1200, 800, 0.355, world);
       return { camera: cam, time: 10.4, showHud: false, labels: true };
     }, ctx, x1, y1, w, h);
-    panelFrame(ctx, x1, y1, w, h, 1, 'THE HARBOR', '9 landmarks · routes · 7 letters');
+    panelFrame(ctx, x1, y1, w, h, 1, 'THE HARBOR', '9 landmarks · 6 tidal causeways · 7 letters');
 
     // panel 2 — postbird under the lighthouse
     panelBackdrop(ctx, x2, y1, w, h);
@@ -266,7 +269,7 @@
       TW.camera.snapCamera(cam, 1155, 415, 0.84, world);
       return { camera: cam, time: 12.0, showHud: true, labels: true };
     }, ctx, x2, y1, w, h);
-    panelFrame(ctx, x2, y1, w, h, 2, 'LIGHTHOUSE POINT', 'postbird on foot · tide clock');
+    panelFrame(ctx, x2, y1, w, h, 2, 'LIGHTHOUSE POINT', 'walk the boardwalks · tide clock');
 
     // panel 3 — tide-tram on the trestle
     panelBackdrop(ctx, x1, y2, w, h);
@@ -286,7 +289,7 @@
       s.prompt = { key: 'E', text: 'Ring for Glassworks Halt', tone: 'normal' };
       return { camera: cam, time: 14.0, showHud: true, labels: true };
     }, ctx, x1, y2, w, h);
-    panelFrame(ctx, x1, y2, w, h, 3, 'THE TIDE-TRAM', 'four halts · headlamp · bell');
+    panelFrame(ctx, x1, y2, w, h, 3, 'THE TIDE-TRAM', 'ride the trestle · four halts · bell');
 
     // panel 4 — a tide-letter delivered at the Glassworks
     panelBackdrop(ctx, x2, y2, w, h);

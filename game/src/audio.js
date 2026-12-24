@@ -120,7 +120,7 @@
   }
 
   function play(audio, name, detail) {
-    if (!audio.enabled && name !== 'win') return;
+    if (!audio.enabled) return;
     const ctx = ensure(audio);
     if (!ctx) return;
     const t = ctx.currentTime;
