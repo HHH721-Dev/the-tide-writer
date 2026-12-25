@@ -1583,9 +1583,9 @@
 
   function drawCloudShadows(ctx, time, vis) {
     const clouds = [
-      { x0: 380, y: 470, rx: 470, ry: 190, speed: 15, alpha: 0.12 },
-      { x0: 1520, y: 1010, rx: 390, ry: 165, speed: 11, alpha: 0.1 },
-      { x0: 2180, y: 300, rx: 430, ry: 175, speed: 18, alpha: 0.1 },
+      { x0: 380, y: 470, rx: 470, ry: 190, speed: 15, alpha: 0.055 },
+      { x0: 1520, y: 1010, rx: 390, ry: 165, speed: 11, alpha: 0.045 },
+      { x0: 2180, y: 300, rx: 430, ry: 175, speed: 18, alpha: 0.045 },
     ];
     ctx.save();
     for (const cl of clouds) {
@@ -1613,45 +1613,6 @@
       ctx.fillStyle = `rgba(255,242,190,${0.65 + 0.3 * pulse})`;
       ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
     }
-  }
-
-  // Screen-space golden-hour grade: warm haze from the north-west sunset,
-  // soft diagonal light shafts, and a cool indigo lift in the lower corners.
-  function drawScreenLight(ctx, time) {
-    const W = C().VIEW_W, H = C().VIEW_H;
-    ctx.save();
-    const haze = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-    haze.addColorStop(0, 'rgba(255,160,96,0.11)');
-    haze.addColorStop(0.55, 'rgba(255,180,110,0.035)');
-    haze.addColorStop(1, 'rgba(255,180,110,0)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, 0, W, H * 0.62);
-    const sun = ctx.createRadialGradient(W * 0.84, -40, 10, W * 0.84, -40, 520);
-    sun.addColorStop(0, 'rgba(255,206,140,0.22)');
-    sun.addColorStop(0.45, 'rgba(255,176,108,0.07)');
-    sun.addColorStop(1, 'rgba(255,176,108,0)');
-    ctx.fillStyle = sun;
-    ctx.fillRect(0, 0, W, H * 0.6);
-
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.save();
-    ctx.translate(-180, -160);
-    ctx.rotate(0.62);
-    for (let i = 0; i < 5; i++) {
-      const bx = 240 + i * 205 + Math.sin(time * 0.18 + i) * 16;
-      const bw = 46 + i * 13;
-      const g = ctx.createLinearGradient(0, 0, 0, 1080);
-      g.addColorStop(0, 'rgba(255,198,130,0.075)');
-      g.addColorStop(0.55, 'rgba(255,190,120,0.04)');
-      g.addColorStop(1, 'rgba(255,190,120,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(bx, 0); ctx.lineTo(bx + bw, 0);
-      ctx.lineTo(bx + bw + 250, 1080); ctx.lineTo(bx + 250, 1080);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-    ctx.restore();
   }
 
   // ---------- Main world scene ----------
@@ -1709,7 +1670,6 @@
     }
     ctx.restore();
 
-    drawScreenLight(ctx, time);
     // screen-space dusk vignette
     ctx.save();
     const vg = ctx.createRadialGradient(C().VIEW_W / 2, C().VIEW_H * 0.46, 260, C().VIEW_W / 2, C().VIEW_H * 0.5, 780);
@@ -1795,7 +1755,7 @@
     drawStations, drawDecor, drawPlayer, drawTram, drawTargetMarker,
     drawDeliveredSeals, drawLighthouseBeams, drawGulls,
     drawParticles, drawRipples, drawRockStack, glow, roundRect,
-    drawCloudShadows, drawFireflies, drawScreenLight, drawSmoke,
+    drawCloudShadows, drawFireflies, drawSmoke,
     LANDMARK_DRAWERS, isLandmarkLit, FONT_DISPLAY, FONT_SANS,
   };
 })();

@@ -148,11 +148,8 @@
         TW.render.drawCausewayLabels(ctx, game);
       }
       TW.hud.drawHUD(ctx, game);
-    } else if (info.letterOnly) {
-      if (info.labels) drawPanelBigLabels(ctx, game, info.labelSize, info.labelOffsets);
-      TW.hud.drawLetterReveal(ctx, game);
-    } else {
-      if (info.labels) drawPanelBigLabels(ctx, game, info.labelSize, info.labelOffsets);
+    } else if (info.labels) {
+      drawPanelBigLabels(ctx, game, info.labelSize, info.labelOffsets);
     }
     targetCtx.drawImage(canvas, dx, dy, dw, dh);
   }
@@ -317,9 +314,9 @@
       s.player.walkPhase = 1.4;
       placeTramAtPath(s.tram, world, 1030, 482, { speed: 0, dwell: 2, wobble: 0.1 });
       s.tram.atStation = 1;
-      const cam = TW.camera.createCamera(1165, 420, 0.92);
-      TW.camera.snapCamera(cam, 1165, 420, 0.92, world);
-      return { camera: cam, time: 12.0, showHud: false, labels: true, labelSize: 30 };
+      const cam = TW.camera.createCamera(1155, 415, 0.84);
+      TW.camera.snapCamera(cam, 1155, 415, 0.84, world);
+      return { camera: cam, time: 12.0, showHud: true, labels: true };
     }, ctx, x2, y1, w, h);
     panelFrame(ctx, x2, y1, w, h, 2, 'LIGHTHOUSE POINT', 'walk the boardwalks · tide clock');
 
@@ -339,7 +336,7 @@
       TW.camera.snapCamera(cam, 1720, 900, 0.95, world);
       s.camera = cam;
       s.prompt = { key: 'E', text: 'Ring for Glassworks Halt', tone: 'normal' };
-      return { camera: cam, time: 14.0, showHud: false, labels: true, labelSize: 30 };
+      return { camera: cam, time: 14.0, showHud: true, labels: true };
     }, ctx, x1, y2, w, h);
     panelFrame(ctx, x1, y2, w, h, 3, 'THE TIDE-TRAM', 'ride the trestle · four halts · bell');
 
@@ -355,10 +352,10 @@
       s.player.moving = false;
       placeTramAtPath(s.tram, world, 1938, 978, { speed: 0, dwell: 2, wobble: 0.1 });
       s.tram.atStation = 2;
-      const cam = TW.camera.createCamera(2028, 985, 0.9);
-      TW.camera.snapCamera(cam, 2028, 985, 0.9, world);
+      const cam = TW.camera.createCamera(2028, 985, 0.86);
+      TW.camera.snapCamera(cam, 2028, 985, 0.86, world);
       s.letterReveal = { letter: TW.letters.letterById('glass'), t: 1.1, duration: 2.7 };
-      return { camera: cam, time: 15.5, showHud: false, letterOnly: true, labels: false };
+      return { camera: cam, time: 15.5, showHud: true, labels: true };
     }, ctx, x2, y2, w, h);
     panelFrame(ctx, x2, y2, w, h, 4, 'LETTER DELIVERED', 'poem card · wax seal · n/7');
 
