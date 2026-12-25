@@ -102,28 +102,32 @@
     return name;
   }
 
-  function drawPanelBigLabels(ctx, game) {
+  function drawPanelBigLabels(ctx, game, size, offsets) {
     const cam = game.state.camera;
     const state = game.state;
     const world = game.world;
+    const fs = size || 17;
+    const dyMap = offsets || {};
     for (const lm of world.landmarks) {
-      const sp = TW.camera.worldToScreen(cam, lm.x, lm.y + 26);
+      const sp = TW.camera.worldToScreen(cam, lm.x, lm.y + 26 + (dyMap[lm.id] || 0));
+      if (sp.x < -40 || sp.x > C().VIEW_W + 40 || sp.y < -30 || sp.y > C().VIEW_H + 30) continue;
       const lit = TW.render.isLandmarkLit(lm, game);
       const label = lm.name.toUpperCase();
       ctx.save();
-      ctx.font = `bold 17px ${TW.render.FONT_SANS}`;
-      const w = ctx.measureText(label).width + 16;
-      const h = 24;
+      ctx.font = `bold ${fs}px ${TW.render.FONT_SANS}`;
+      const w = ctx.measureText(label).width + fs * 0.9;
+      const h = fs + 8;
+      const lx = Math.max(10, Math.min(C().VIEW_W - w - 10, sp.x - w / 2));
       ctx.fillStyle = 'rgba(10,37,48,0.82)';
-      TW.render.roundRect(ctx, sp.x - w / 2, sp.y, w, h, 7);
+      TW.render.roundRect(ctx, lx, sp.y, w, h, fs * 0.4);
       ctx.fill();
       ctx.strokeStyle = lit ? '#ffb84d' : 'rgba(246,236,210,0.5)';
-      ctx.lineWidth = 1.6;
-      TW.render.roundRect(ctx, sp.x - w / 2, sp.y, w, h, 7);
+      ctx.lineWidth = 2;
+      TW.render.roundRect(ctx, lx, sp.y, w, h, fs * 0.4);
       ctx.stroke();
       ctx.fillStyle = lit ? '#ffe29a' : '#f6ecd2';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, sp.x, sp.y + h / 2 + 0.5);
+      ctx.fillText(label, lx + w / 2, sp.y + h / 2 + 1);
       ctx.restore();
     }
   }
@@ -144,8 +148,11 @@
         TW.render.drawCausewayLabels(ctx, game);
       }
       TW.hud.drawHUD(ctx, game);
+    } else if (info.letterOnly) {
+      if (info.labels) drawPanelBigLabels(ctx, game, info.labelSize, info.labelOffsets);
+      TW.hud.drawLetterReveal(ctx, game);
     } else {
-      if (info.labels) drawPanelBigLabels(ctx, game);
+      if (info.labels) drawPanelBigLabels(ctx, game, info.labelSize, info.labelOffsets);
     }
     targetCtx.drawImage(canvas, dx, dy, dw, dh);
   }
@@ -188,9 +195,13 @@
     ctx.restore();
     // border
     ctx.save();
-    ctx.strokeStyle = 'rgba(246,236,210,0.5)';
-    ctx.lineWidth = 2;
-    TW.render.roundRect(ctx, x, y, w, h, 7);
+    ctx.strokeStyle = 'rgba(246,236,210,0.62)';
+    ctx.lineWidth = 2.2;
+    TW.render.roundRect(ctx, x, y, w, h, 8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,184,77,0.28)';
+    ctx.lineWidth = 1;
+    TW.render.roundRect(ctx, x + 4, y + 4, w - 8, h - 8, 5);
     ctx.stroke();
     ctx.restore();
   }
@@ -202,32 +213,73 @@
 
     // poster background
     const bg = ctx.createLinearGradient(0, 0, 0, C().VIEW_H);
-    bg.addColorStop(0, '#0a2a38');
-    bg.addColorStop(0.55, '#0d3b4f');
-    bg.addColorStop(1, '#071c26');
+    bg.addColorStop(0, '#0b2c3a');
+    bg.addColorStop(0.45, '#0e3d50');
+    bg.addColorStop(1, '#071b25');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, C().VIEW_W, C().VIEW_H);
+    // warm dusk glow behind the title and upper-right corner
+    const warmGlow = ctx.createRadialGradient(1040, -30, 20, 1040, -30, 560);
+    warmGlow.addColorStop(0, 'rgba(255,176,108,0.34)');
+    warmGlow.addColorStop(0.5, 'rgba(255,168,96,0.1)');
+    warmGlow.addColorStop(1, 'rgba(255,168,96,0)');
+    ctx.fillStyle = warmGlow;
+    ctx.fillRect(0, 0, C().VIEW_W, C().VIEW_H);
+    const titleGlow = ctx.createRadialGradient(640, 50, 10, 640, 50, 390);
+    titleGlow.addColorStop(0, 'rgba(255,196,120,0.16)');
+    titleGlow.addColorStop(1, 'rgba(255,196,120,0)');
+    ctx.fillStyle = titleGlow;
+    ctx.fillRect(200, 0, 880, 130);
     ctx.save();
-    ctx.globalAlpha = 0.1;
+    ctx.globalAlpha = 0.08;
     for (let i = 0; i < 90; i++) {
       const x = (i * 173) % C().VIEW_W, y = (i * 89) % C().VIEW_H;
-      ctx.fillStyle = '#ffb84d';
-      ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = i % 3 === 0 ? '#ffd58a' : '#9fe3c8';
+      ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 3) * 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    // faint engraved chart lines in the lower corners
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = '#ffb84d';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(40, 700, 220 + i * 38, 110 + i * 22, -0.25, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(1250, 30, 210 + i * 36, 100 + i * 20, -0.2, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
     // frame lines
-    ctx.strokeStyle = 'rgba(255,184,77,0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,184,77,0.55)';
+    ctx.lineWidth = 1.6;
     ctx.strokeRect(12, 12, C().VIEW_W - 24, C().VIEW_H - 24);
+    ctx.strokeStyle = 'rgba(246,236,210,0.16)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(17, 17, C().VIEW_W - 34, C().VIEW_H - 34);
 
     // title
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = Pc.amber;
-    ctx.font = `bold 12px ${TW.render.FONT_SANS}`;
-    ctx.fillText('A DUSK HARBOR OPEN WORLD  ·  WALK OR RIDE THE TIDE-TRAM', 640, 30);
+    ctx.font = `bold 12.5px ${TW.render.FONT_SANS}`;
+    ctx.fillText('A DUSK HARBOR OPEN WORLD  ·  WALK OR RIDE THE TIDE-TRAM', 640, 31);
+    ctx.strokeStyle = 'rgba(255,184,77,0.55)';
+    ctx.lineWidth = 1.2;
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(640 + dir * 238, 66); ctx.lineTo(640 + dir * 308, 66);
+      ctx.stroke();
+      ctx.fillStyle = Pc.amber;
+      ctx.beginPath();
+      ctx.moveTo(640 + dir * 318, 66); ctx.lineTo(640 + dir * 311, 62); ctx.lineTo(640 + dir * 311, 70);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(4,16,22,0.55)';
+    ctx.font = `bold 47px ${TW.render.FONT_DISPLAY}`;
+    ctx.fillText('THE TIDE-WRITER', 640, 75);
     ctx.fillStyle = Pc.white;
-    ctx.font = `bold 46px ${TW.render.FONT_DISPLAY}`;
+    ctx.font = `bold 47px ${TW.render.FONT_DISPLAY}`;
     ctx.fillText('THE TIDE-WRITER', 640, 73);
     ctx.restore();
 
@@ -246,7 +298,7 @@
       placeTramAtPath(s.tram, world, 1030, 482, { speed: 0, dwell: 0, wobble: 0.2 });
       const cam = TW.camera.createCamera(1200, 800, 0.355);
       TW.camera.snapCamera(cam, 1200, 800, 0.355, world);
-      return { camera: cam, time: 10.4, showHud: false, labels: true };
+      return { camera: cam, time: 10.4, showHud: false, labels: true, labelOffsets: { watch: -24 } };
     }, ctx, x1, y1, w, h);
     panelFrame(ctx, x1, y1, w, h, 1, 'THE HARBOR', '9 landmarks · 6 tidal causeways · 7 letters');
 
@@ -265,9 +317,9 @@
       s.player.walkPhase = 1.4;
       placeTramAtPath(s.tram, world, 1030, 482, { speed: 0, dwell: 2, wobble: 0.1 });
       s.tram.atStation = 1;
-      const cam = TW.camera.createCamera(1155, 415, 0.84);
-      TW.camera.snapCamera(cam, 1155, 415, 0.84, world);
-      return { camera: cam, time: 12.0, showHud: true, labels: true };
+      const cam = TW.camera.createCamera(1165, 420, 0.92);
+      TW.camera.snapCamera(cam, 1165, 420, 0.92, world);
+      return { camera: cam, time: 12.0, showHud: false, labels: true, labelSize: 30 };
     }, ctx, x2, y1, w, h);
     panelFrame(ctx, x2, y1, w, h, 2, 'LIGHTHOUSE POINT', 'walk the boardwalks · tide clock');
 
@@ -287,7 +339,7 @@
       TW.camera.snapCamera(cam, 1720, 900, 0.95, world);
       s.camera = cam;
       s.prompt = { key: 'E', text: 'Ring for Glassworks Halt', tone: 'normal' };
-      return { camera: cam, time: 14.0, showHud: true, labels: true };
+      return { camera: cam, time: 14.0, showHud: false, labels: true, labelSize: 30 };
     }, ctx, x1, y2, w, h);
     panelFrame(ctx, x1, y2, w, h, 3, 'THE TIDE-TRAM', 'ride the trestle · four halts · bell');
 
@@ -303,10 +355,10 @@
       s.player.moving = false;
       placeTramAtPath(s.tram, world, 1938, 978, { speed: 0, dwell: 2, wobble: 0.1 });
       s.tram.atStation = 2;
-      const cam = TW.camera.createCamera(2028, 985, 0.86);
-      TW.camera.snapCamera(cam, 2028, 985, 0.86, world);
+      const cam = TW.camera.createCamera(2028, 985, 0.9);
+      TW.camera.snapCamera(cam, 2028, 985, 0.9, world);
       s.letterReveal = { letter: TW.letters.letterById('glass'), t: 1.1, duration: 2.7 };
-      return { camera: cam, time: 15.5, showHud: true, labels: true };
+      return { camera: cam, time: 15.5, showHud: false, letterOnly: true, labels: false };
     }, ctx, x2, y2, w, h);
     panelFrame(ctx, x2, y2, w, h, 4, 'LETTER DELIVERED', 'poem card · wax seal · n/7');
 
@@ -314,7 +366,7 @@
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(246,236,210,0.85)';
-    ctx.font = `bold 12px ${TW.render.FONT_SANS}`;
+    ctx.font = `bold 12.5px ${TW.render.FONT_SANS}`;
     ctx.fillText('WASD  WALK   ·   E  DELIVER / BOARD   ·   M  HARBOR CHART   ·   Q  BEARING   ·   F  SOUND', 640, 689);
     ctx.fillStyle = 'rgba(255,184,77,0.75)';
     ctx.font = `italic 10px ${TW.render.FONT_DISPLAY}`;

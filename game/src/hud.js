@@ -586,6 +586,13 @@
     ctx.strokeRect(14, 14, C().VIEW_W - 28, C().VIEW_H - 28);
     ctx.strokeStyle = 'rgba(90,58,40,0.55)'; ctx.lineWidth = 1.5;
     ctx.strokeRect(22, 22, C().VIEW_W - 44, C().VIEW_H - 44);
+    // small brass corner studs on the chart frame
+    for (const [cx, cy] of [[14, 14], [C().VIEW_W - 14, 14], [14, C().VIEW_H - 14], [C().VIEW_W - 14, C().VIEW_H - 14]]) {
+      ctx.fillStyle = '#8d6424'; ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + 6, cy); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx - 6, cy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
 
     // header
     ctx.fillStyle = '#3a2418';
@@ -601,7 +608,11 @@
     const mw = world.w * scale, mh = world.h * scale;
     ctx.save();
     // sea paper
-    ctx.fillStyle = '#bcd9cf';
+    const seaGrad = ctx.createLinearGradient(x0, y0, x0 + mw, y0 + mh);
+    seaGrad.addColorStop(0, '#c8e2d7');
+    seaGrad.addColorStop(0.5, '#b9d7cd');
+    seaGrad.addColorStop(1, '#a9cbc2');
+    ctx.fillStyle = seaGrad;
     rr(ctx, x0, y0, mw, mh, 6); ctx.fill();
     ctx.save();
     rr(ctx, x0, y0, mw, mh, 6); ctx.clip();
@@ -615,6 +626,28 @@
       ctx.quadraticCurveTo(wx, wy - 4, wx + 8, wy);
       ctx.stroke();
     }
+    // faint rhumb lines fanning out from the chart compass
+    ctx.save();
+    ctx.strokeStyle = 'rgba(90,138,138,0.18)';
+    ctx.lineWidth = 1;
+    const roseX = x0 + 58, roseY = y0 + mh - 58;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + Math.PI / 8;
+      ctx.beginPath();
+      ctx.moveTo(roseX, roseY);
+      ctx.lineTo(roseX + Math.cos(a) * 900, roseY + Math.sin(a) * 900);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // hand-lettered sea names in the quiet water
+    ctx.save();
+    ctx.fillStyle = 'rgba(58,116,112,0.62)';
+    ctx.font = `italic 12px ${FONT_D}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('T H E   L A N T E R N   S E A', x0 + mw / 2 - 12, y0 + 23);
+    ctx.textAlign = 'right';
+    ctx.fillText('T H E   E B B I N G   R E A C H', x0 + mw - 12, y0 + mh - 22);
+    ctx.restore();
     // islands
     for (const isl of world.islands) {
       const pts = isl.shape.map((p) => mapTransform(x0, y0, scale, p[0], p[1]));
@@ -667,6 +700,24 @@
     ctx.stroke();
     ctx.restore();
     // stations
+    // tiny charted skiffs in open water
+    for (const [wx, wy, col] of [[850, 640, '#c04a3b'], [2280, 1200, '#d9a441'], [760, 1280, '#2a7d6f'], [1480, 1490, '#e8674f']]) {
+      const p = mapTransform(x0, y0, scale, wx, wy);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(90,138,138,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 5, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col; ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-8, 0); ctx.quadraticCurveTo(0, 5, 9, -1);
+      ctx.quadraticCurveTo(4, 4, 0, 4); ctx.quadraticCurveTo(-5, 4, -8, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -12); ctx.stroke();
+      ctx.fillStyle = '#f6ecd2';
+      ctx.beginPath(); ctx.moveTo(1, -11); ctx.lineTo(9, -5); ctx.lineTo(1, -3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
     for (const st of world.tramStops) {
       const p = mapTransform(x0, y0, scale, st.x, st.y);
       ctx.fillStyle = '#f6ecd2'; ctx.strokeStyle = '#c04a3b'; ctx.lineWidth = 2;
@@ -722,6 +773,12 @@
     ctx.moveTo(11, 0); ctx.lineTo(-7, -7); ctx.lineTo(-3, 0); ctx.lineTo(-7, 7); ctx.closePath();
     ctx.fill(); ctx.stroke();
     ctx.restore();
+    // warm paper edge burn inside the chart
+    const paperVg = ctx.createRadialGradient(x0 + mw / 2, y0 + mh / 2, mh * 0.35, x0 + mw / 2, y0 + mh / 2, mw * 0.72);
+    paperVg.addColorStop(0, 'rgba(90,58,40,0)');
+    paperVg.addColorStop(1, 'rgba(90,58,40,0.13)');
+    ctx.fillStyle = paperVg;
+    ctx.fillRect(x0, y0, mw, mh);
     ctx.restore();
 
     // map border

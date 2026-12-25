@@ -246,7 +246,7 @@
   }
 
   function generateDecorations(islands, rng) {
-    const rocks = [], tufts = [], shells = [], buoys = [], reeds = [];
+    const rocks = [], tufts = [], shells = [], buoys = [], reeds = [], flowers = [];
     for (const isl of islands) {
       if (isl.id === 'shoal') continue;
       const count = Math.round((isl.rx * isl.ry) / 5200);
@@ -256,9 +256,13 @@
         const x = isl.x + Math.cos(a) * isl.rx * r;
         const y = isl.y + Math.sin(a) * isl.ry * r;
         const kind = rng();
-        if (kind < 0.42) rocks.push({ x, y, r: 5 + rng() * 11, tone: rng() });
-        else if (kind < 0.76) tufts.push({ x, y, h: 7 + rng() * 9, n: 3 + Math.floor(rng() * 3), phase: rng() * 6.28 });
-        else if (kind < 0.9) shells.push({ x, y, r: 3 + rng() * 2.6, color: rng() < 0.5 ? 'coral' : 'cream' });
+        if (kind < 0.38) rocks.push({ x, y, r: 5 + rng() * 11, tone: rng() });
+        else if (kind < 0.68) tufts.push({ x, y, h: 7 + rng() * 9, n: 3 + Math.floor(rng() * 3), phase: rng() * 6.28 });
+        else if (kind < 0.82) {
+          const fc = rng();
+          flowers.push({ x, y, r: 2.2 + rng() * 1.8, phase: rng() * 6.28, color: fc < 0.5 ? 'coral' : fc < 0.82 ? 'cream' : 'amber' });
+        }
+        else if (kind < 0.94) shells.push({ x, y, r: 3 + rng() * 2.6, color: rng() < 0.5 ? 'coral' : 'cream' });
         else reeds.push({ x, y, h: 12 + rng() * 10, phase: rng() * 6.28 });
       }
     }
@@ -271,6 +275,12 @@
       { x: 2230, y: 250, s: 1.2 }, { x: 2320, y: 760, s: 1.5 }, { x: 2210, y: 1440, s: 1.1 },
       { x: 130, y: 330, s: 1.3 }, { x: 95, y: 1010, s: 1.5 }, { x: 1280, y: 1545, s: 1.0 }, { x: 830, y: 85, s: 1.3 },
     ];
+    // Small moored skiffs in open water — pure scenery, never blockers.
+    const boatSpots = [
+      [850, 640, 'coral', -0.25], [1340, 1010, 'teal', 0.4], [760, 1280, 'amber', 0.12],
+      [2280, 1200, 'amber', -0.3], [1480, 1490, 'coral', 0.15], [1300, 150, 'teal', -0.1],
+    ];
+    const boats = boatSpots.map(([x, y, color, angle]) => ({ x, y, color, angle, phase: rng() * 6.28 }));
     const lampPosts = [];
     for (const seg of BOARDWALK_DATA) {
       const len = Math.hypot(seg.bx - seg.ax, seg.by - seg.ay);
@@ -283,7 +293,7 @@
         lampPosts.push({ x: px + nx * (seg.w * 0.5 + 5), y: py + ny * (seg.w * 0.5 + 5), phase: rng() * 6.28 });
       }
     }
-    return { rocks, tufts, shells, buoys, reeds, farRocks, lampPosts };
+    return { rocks, tufts, shells, buoys, reeds, flowers, boats, farRocks, lampPosts };
   }
 
   function buildWorld() {

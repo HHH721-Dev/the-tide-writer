@@ -50,7 +50,10 @@ directly from disk in desktop Chrome (`file://`) or from any static server.
   sweeping lighthouse beam, turning mill sails and water wheel, glowing glass kiln and
   smoke, swinging bell at Bell Dock, flying kites, ship cradle crane, pavilion lanterns,
   post office weathervane and the Salt Barn. Boardwalk lamp posts, bobbing buoys, gulls,
-  shells, reeds, drifting wave marks, footstep ripples and wax-seal delivery bursts.
+  shells, reeds, moored skiffs, wildflowers, hand ropes, sun-glinted water, drifting
+  cloud shadows, fireflies, footstep ripples and wax-seal delivery bursts. A warm dusk
+  light pass, softened palette and paper-burn chart vignette tie the four screenshots
+  together.
 
 ## Screenshots (1280x720 JPEG, real renders via `node tests/shoot.mjs`)
 
@@ -87,5 +90,6 @@ directly from disk in desktop Chrome (`file://`) or from any static server.
 node tests/run.mjs             # 19 pure-logic tests: world connectivity, tides, movement, causeways, tram, letters, camera
 node tests/browser-smoke.mjs   # real headless Chromium: file:// boot, keys, tram ride, delivery, chart clicks, mute, complete, restart, no network
 node tests/shoot.mjs           # captures the four 1280x720 JPEG screenshots
+node tests/visual-audit.mjs    # dev-side Chromium audit of luminance, contrast, saturation, palette, blank tiles and screenshot sizes
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/dossier.json
 ```
